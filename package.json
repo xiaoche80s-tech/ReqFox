@@ -1,0 +1,41 @@
+{
+  "name": "flowlens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:proxy": "node scripts/proxy.mjs",
+    "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "build": "tsc -b && vite build",
+    "desktop": "node scripts/desktop.mjs dev",
+    "package": "node scripts/desktop.mjs build",
+    "check": "tsc -b && node --test tests/filters.mjs tests/json.mjs && node scripts/desktop.mjs test",
+    "test:json-ui": "npm run build && node tests/json-ui.mjs",
+    "test:library-ui": "npm run build && node tests/library-ui.mjs",
+    "test:tls": "npm run prepare:proxy && python3 tests/https.py",
+    "test:https-page": "node scripts/desktop.mjs test https_page_details -- --ignored --nocapture",
+    "test:uploads": "node scripts/desktop.mjs test multipart_uploads -- --ignored --nocapture",
+    "test:e2e": "node scripts/desktop.mjs e2e",
+    "test:codex": "FLOWLENS_TEST_CODEX=1 npm run test:e2e",
+    "test": "npm run check && npm run test:json-ui && node tests/library-ui.mjs && npm run test:tls && npm run test:uploads && npm run test:e2e"
+  },
+  "dependencies": {
+    "@browser-logos/chrome": "^2.0.0",
+    "@browser-logos/edge": "^2.0.7",
+    "@tanstack/react-virtual": "^3.15.5",
+    "@tauri-apps/api": "^2.13.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "playwright": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

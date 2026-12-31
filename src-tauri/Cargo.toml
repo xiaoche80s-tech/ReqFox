@@ -1,0 +1,42 @@
+[package]
+name = "flowlens"
+version = "0.1.0"
+description = "Local HTTP traffic inspector for Chrome and Edge"
+edition = "2024"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util", "process", "sync", "time"] }
+tokio-util = "0.7"
+rmcp = { version = "3", default-features = false, features = ["server", "macros", "transport-async-rw", "base64"] }
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "http2"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+flate2 = "1"
+brotli = "8"
+tempfile = "3"
+libc = "0.2"
+indexmap = "2"
+ipnet = "2"
+glob = "0.3"
+multer = "3"
+futures-util = "0.3"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "tls-native-tls", "all-databases"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSWorkspace"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSURL"] }
+security-framework = "3"
+
+[target.'cfg(windows)'.dependencies]
+tokio = { version = "1", features = ["fs", "io-std"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+winreg = "0.56"
+
+[profile.dev]
+debug = 0

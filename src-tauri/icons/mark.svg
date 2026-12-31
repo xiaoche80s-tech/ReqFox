@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="iris" x1=".26" x2=".62" y2="1">
+      <stop stop-color="#9480ff"/>
+      <stop offset=".48" stop-color="#5d40ed"/>
+      <stop offset="1" stop-color="#3114aa"/>
+    </linearGradient>
+    <linearGradient id="frost" x1=".12" y1=".15" x2=".6" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".57" stop-color="#f0f7ff"/>
+      <stop offset="1" stop-color="#acbcff"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".52" y1=".1" x2=".3" y2="1">
+      <stop stop-color="#5c52e9"/>
+      <stop offset=".87" stop-color="#b7dcff"/>
+    </linearGradient>
+    <linearGradient id="tip" x2=".83" y2=".64">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#caeaff"/>
+    </linearGradient>
+    <g id="half">
+      <path d="M26 25L58 47L33 67Z" fill="url(#frost)"/>
+      <path d="M26 25L48 51L33 67Z" fill="url(#fold)"/>
+      <path d="M21 74L47 46L64 46V100Z" fill="url(#tip)"/>
+      <path d="M21 74L51 81L64 100Z" fill="#9ea9ff"/>
+      <path d="M36 64L55 70L58 81L47 76Z" fill="#3219a0"/>
+    </g>
+  </defs>
+  <rect x="9" y="9" width="110" height="110" rx="26" fill="url(#iris)"/>
+  <rect x="10" y="10" width="108" height="108" rx="25" fill="none" stroke="#fff" opacity=".16"/>
+  <path d="M21 74L64 106L107 74L64 59Z" fill="#220a8e" opacity=".65"/>
+  <use href="#half"/>
+  <use href="#half" transform="translate(128 0) scale(-1 1)"/>
+  <path d="M47 46H81L70 90H58Z" fill="url(#frost)"/>
+  <path d="M47 46H81L64 61Z" fill="white"/>
+  <path d="M55 87H73L64 100Z" fill="#201064"/>
+  <path d="M55 87H73L64 91Z" fill="#6055bd"/>
+</svg>

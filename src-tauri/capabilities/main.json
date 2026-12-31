@@ -1,0 +1,6 @@
+{
+  "identifier": "desktop",
+  "description": "Local ReqFox window",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
