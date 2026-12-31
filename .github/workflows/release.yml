@@ -1,6 +1,6 @@
 name: Build and release ReqFox
 
-on:
+'on':
   workflow_dispatch:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - name: Check application version and release tag
         id: check
-        shell: python
+        shell: python3 {0}
         run: |
           import json, os, re, tomllib
           from pathlib import Path
@@ -28,7 +28,7 @@ jobs:
           version = json.loads(Path("package.json").read_text())["version"]
           tauri = json.loads(Path("src-tauri/tauri.conf.json").read_text())["version"]
           cargo = tomllib.loads(Path("src-tauri/Cargo.toml").read_text())["package"]["version"]
-          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not version == tauri == cargo:
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or version != tauri or version != cargo:
               raise SystemExit(f"Expected matching X.Y.Z versions: npm={version}, Tauri={tauri}, Cargo={cargo}")
           if os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF_NAME"] != f"v{version}":
               raise SystemExit(f"Expected tag v{version}")
@@ -37,6 +37,9 @@ jobs:
 
   build:
     needs: version
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
@@ -81,7 +84,6 @@ jobs:
           REQFOX_MACOS_ZIP: src-tauri/target/release/bundle/macos/ReqFox.zip
         run: npm run package -- --ci -- --locked
       - name: Collect installer
-        shell: bash
         run: |
           cp src-tauri/target/release/bundle/${{ matrix.package }} "$ASSET"
           test -s "$ASSET"
@@ -107,13 +109,16 @@ jobs:
           merge-multiple: true
       - name: Verify installers and publish GitHub Release
         working-directory: release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           files=(ReqFox_${GITHUB_REF_NAME#v}_{macOS-arm64.zip,x64-setup.exe,amd64.deb,arm64.deb})
           for file in "${files[@]}"; do
-            test -s "$file"
+            test -s "$file" || { echo "Missing or empty installer: $file"; exit 1; }
           done
           sha256sum "${files[@]}" > SHA256SUMS.txt
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          test "$commit" = "$GITHUB_SHA" || { echo "Release tag moved during build"; exit 1; }
           gh release create "$GITHUB_REF_NAME" "${files[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "ReqFox $GITHUB_REF_NAME"

@@ -1,6 +1,6 @@
 # ReqFox
 
-ReqFox 支持 Windows、Linux 和 macOS。**网络调试**用于抓取浏览器请求、查看响应和编辑重发。**[运维请求](#运维请求)** 用于维护可复用的 HTTP 请求和使用说明，可以独立模拟 POST 等调用，查看每次发送的结果。两种工作方式共用[设置与布局](#设置与布局)。已实现[架构方案](ARCHITECTURE.md)中的 P0 浏览器隔离、P1 抓包与重放和 P2 只读 MCP。手动断点、WebSocket 消息查看、完整高级筛选和正式发布流程不在本次交付范围内。
+ReqFox 支持 Windows、Linux 和 macOS。**网络调试**用于抓取浏览器请求、查看响应和编辑重发。**[运维请求](#运维请求)** 用于维护可复用的 HTTP 请求和使用说明，可以独立模拟 POST 等调用，查看每次发送的结果。两种工作方式共用[设置与布局](#设置与布局)。已实现[架构方案](ARCHITECTURE.md)中的 P0 浏览器隔离、P1 抓包与重放和 P2 只读 MCP。手动断点、WebSocket 消息查看和完整高级筛选不在本次交付范围内。
 
 ## 直接使用
 
@@ -136,6 +136,15 @@ MCP 仅向所选会话开放，排除其他浏览器、手动发送和重放记�
 - 重放默认移除 Cookie、Authorization 和常见密钥类头。跨源时强制移除这些头以及 Origin 和 Referer。自定义字段、URL 和正文仍需人工检查。原始字节未变时保留编码，修改正文则按 UTF-8 发送。不会自动重试、跟随重定向或更新签名。取消或超时不能保证服务器未处理请求。
 - 单侧正文保留上限为 8 MiB，记录缓存按 10,000 条及约 256 MiB 的编码内容预算管理。流式或超限正文可能只保留摘要。CONNECT、协议升级、尚在处理及缺少请求正文的记录不能重放。空正文可重放。清空原记录会使依赖它的草稿失去重放能力。
 - 采用 Tauri 2、React、Rust 和随包 mitmdump。代理插件通过子进程管道向主程序交付事件，界面增量拉取摘要，详情按需读取。与设计文档中的完整双向断点协议相比，本次只实现所需的采集通道。正常退出会清理临时配置，强制终止后的残留清理尚未覆盖。
+
+## GitHub Actions 构建与发布
+
+[构建工作流](.github/workflows/release.yml)分别在 Windows x64、Linux x64、Linux ARM64 和 macOS Apple Silicon 上运行 `npm run check` 并打包。Windows 产出未签名的 NSIS 安装程序，Linux 产出两个架构的 DEB。macOS 通过 `REQFOX_MACOS_ZIP` 指定 ZIP 输出路径，保留本地签名及内置代理，不安装到构建机，也不做 Apple 公证。
+
+- 在 Actions → Build and release ReqFox → Run workflow **手动构建**。四份安装包作为独立构建产物保留 7 天，手动运行不会发布。
+- **发布前**同步更新 `package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml` 及相关锁文件。推送新建的 `vX.Y.Z` 标签（例如 `v0.1.0`）会触发发布。三个版本必须一致并匹配标签。四个平台全部成功且标签仍指向构建提交时，工作流自动创建 GitHub Release，附四份安装包和 `SHA256SUMS.txt`。普通分支推送和 PR 不触发此工作流。
+
+构建任务仅需仓库读取权限。发布任务使用 GitHub 自动提供的 `GITHUB_TOKEN` 和 `contents: write` 权限，无需额外配置 PAT 或签名密钥。
 
 ## 从源码运行与验证
 
