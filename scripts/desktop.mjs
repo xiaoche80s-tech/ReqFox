@@ -38,19 +38,21 @@ process.exitCode = result.status ?? 1
 if (process.platform === 'darwin' && args[0] === 'build' && result.status === 0) {
   const bundle = `src-tauri/target/release/bundle/macos/${config.productName}.app`
   const app = `/Applications/${config.productName}.app`
+  const archive = process.env.REQFOX_MACOS_ZIP
   try {
     // Preserve all signed libraries and relative symlinks in the upstream app.
     execFileSync('ditto', ['src-tauri/binaries/mitmproxy.app', bundle + '/Contents/Helpers/mitmproxy.app'])
     execFileSync('codesign', ['--force', '--sign', '-', bundle], { stdio: 'inherit' })
     execFileSync('codesign', ['--verify', '--deep', '--strict', bundle])
-    installMacApp(bundle, app)
+    if (archive) {
+      execFileSync('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', bundle, archive])
+      console.log('Packaged ' + archive)
+    } else {
+      installMacApp(bundle, app)
+    }
   } finally {
     rmSync(bundle, { recursive: true, force: true })
   }
-  // Spotlight can skip a bundle moved out of a hidden staging directory.
-  execFileSync('touch', ['-c', app])
-  spawnSync('mdimport', ['-i', app], { stdio: 'inherit' })
-  console.log('Installed ' + app)
 }
 
 function installMacApp(bundle, app) {
@@ -80,4 +82,8 @@ function installMacApp(bundle, app) {
   } finally {
     if (installed || !existsSync(previous)) rmSync(stage, { recursive: true })
   }
+  // Spotlight can skip a bundle moved out of a hidden staging directory.
+  execFileSync('touch', ['-c', app])
+  spawnSync('mdimport', ['-i', app], { stdio: 'inherit' })
+  console.log('Installed ' + app)
 }
