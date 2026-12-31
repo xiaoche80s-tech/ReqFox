@@ -7,6 +7,7 @@ mod mcp;
 mod route;
 mod send;
 mod traffic;
+mod updates;
 
 use browser::{Browser, Certificate, Engine};
 use serde::Serialize;
@@ -357,6 +358,9 @@ fn main() {
             )
             .map_err(std::io::Error::other)?;
             app.manage(Core::new(engine));
+            app.manage(updates::Updates::new(
+                app.path().app_local_data_dir()?.join("updates"),
+            ));
             let library = Arc::new(library::Library::new(
                 app.path().app_local_data_dir()?.join("library"),
             ));
@@ -376,7 +380,11 @@ fn main() {
             preview,
             send_request,
             cancel_request,
-            library_command
+            library_command,
+            updates::update_status,
+            updates::check_update,
+            updates::download_update,
+            updates::open_update
         ])
         .build(tauri::generate_context!())
         .expect("ReqFox 启动失败")

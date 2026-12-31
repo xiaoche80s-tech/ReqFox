@@ -1,9 +1,10 @@
 {
   "name": "reqfox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
+    "version:set": "node scripts/set-version.mjs",
     "prepare:proxy": "node scripts/proxy.mjs",
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "tsc -b && vite build",
@@ -12,12 +13,13 @@
     "check": "tsc -b && node --test tests/filters.mjs tests/json.mjs && node scripts/desktop.mjs test",
     "test:json-ui": "npm run build && node tests/json-ui.mjs",
     "test:library-ui": "npm run build && node tests/library-ui.mjs",
+    "test:updates-ui": "npm run build && node tests/updates-ui.mjs",
     "test:tls": "npm run prepare:proxy && python3 tests/https.py",
     "test:https-page": "node scripts/desktop.mjs test https_page_details -- --ignored --nocapture",
     "test:uploads": "node scripts/desktop.mjs test multipart_uploads -- --ignored --nocapture",
     "test:e2e": "node scripts/desktop.mjs e2e",
     "test:codex": "REQFOX_TEST_CODEX=1 npm run test:e2e",
-    "test": "npm run check && npm run test:json-ui && node tests/library-ui.mjs && npm run test:tls && npm run test:uploads && npm run test:e2e"
+    "test": "npm run check && npm run test:json-ui && node tests/library-ui.mjs && node tests/updates-ui.mjs && npm run test:tls && npm run test:uploads && npm run test:e2e"
   },
   "dependencies": {
     "@browser-logos/chrome": "^2.0.0",

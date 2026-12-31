@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import {
   Columns2,
   Database,
+  Download,
   Radar,
   RotateCcw,
   Settings,
@@ -35,6 +36,7 @@ import { Operations } from './Library'
 import { Divider, resetLayout } from './Divider'
 import type { Favorite } from './libraryModel'
 import { Certificates, Sharing } from './Access'
+import { SoftwareUpdate } from './SoftwareUpdate'
 import { Modal } from './Shared'
 import appIcon from '../src-tauri/icons/mark.svg'
 import './style.css'
@@ -45,6 +47,7 @@ const settingsPages = [
   { id: 'storage', name: '数据库与历史', icon: Database },
   { id: 'share', name: 'MCP 共享', icon: Share2 },
   { id: 'layout', name: '界面布局', icon: Columns2 },
+  { id: 'updates', name: '软件更新', icon: Download },
 ] as const
 type SettingsPage = (typeof settingsPages)[number]['id']
 const phases = { starting: '连接中', connected: '已连接', stopping: '结束中', error: '连接失败' }
@@ -463,6 +466,7 @@ function App() {
           />
         )}
         {settings === 'layout' && <LayoutSettings />}
+        <SoftwareUpdate visible={settings === 'updates'} />
       </main>
       <footer>
         <span>

@@ -4,11 +4,17 @@ ReqFox 支持 Windows、Linux 和 macOS。**网络调试**用于抓取浏览器�
 
 ## 直接使用
 
-从[源码打包](#从源码运行与验证)后，按系统安装或启动。应用内置代理引擎和采集脚本，无需另装 Python、Node.js 或 Rust。浏览器调试需要本机安装 Chrome 或 Edge。
+从 [GitHub Releases](https://github.com/xiaoche80s-tech/ReqFox/releases/latest) 下载对应的安装包，也可以[从源码打包](#从源码运行与验证)。应用内置代理引擎和采集脚本，无需另装 Python、Node.js 或 Rust。浏览器调试需要本机安装 Chrome 或 Edge。
 
-- **Windows x64** 双击 `ReqFox_0.1.0_x64-setup.exe`，安装后从开始菜单打开 ReqFox。安装包未做代码签名。
-- **Linux x64 / ARM64** 在安装包目录执行 `sudo apt install ./ReqFox_0.1.0_amd64.deb`，ARM64 使用 `ReqFox_0.1.0_arm64.deb`。安装后从应用菜单或终端运行 `reqfox`。
-- **macOS 13+（Apple Silicon）** 打包后从“应用程序”打开 ReqFox，或运行 `open /Applications/ReqFox.app`。应用使用本地签名，未做 Apple 公证。
+- **Windows x64** 双击以 `_x64-setup.exe` 结尾的文件，安装后从开始菜单打开 ReqFox。安装包未做代码签名。
+- **Linux x64 / ARM64** 分别选择以 `_amd64.deb` 或 `_arm64.deb` 结尾的安装包。使用系统软件安装器打开，也可在安装包目录运行 `sudo apt install ./ReqFox_0.1.1_amd64.deb`，将文件名换成实际下载的文件名。
+- **macOS 13+（Apple Silicon）** 解压以 `_macOS-arm64.zip` 结尾的文件，将 ReqFox.app 拖入“应用程序”。应用使用本地签名，未做 Apple 公证。
+
+### 软件更新
+
+从 0.1.0 升级需先手动安装 0.1.1 或更高版本。此后，ReqFox 在启动时和每持续运行 24 小时检查一次 GitHub 最新正式版，也可在“设置 → 软件更新”中手动检查。检查无需登录，与调试会话相互独立。
+
+发现适合当前系统的新版本后，弹窗显示版本、更新说明和文件大小。点“立即下载”才开始下载，可切换到后台继续。文件大小和 SHA-256 校验通过后，点“立即安装”交给系统打开安装包。macOS 解压后仍需手动替换应用。选择“稍后安装”会保留文件，下次启动时再次提醒。安装前请先保留所需的抓包记录，退出应用会清空内存中的记录。
 
 ### 网络调试
 
@@ -142,7 +148,8 @@ MCP 仅向所选会话开放，排除其他浏览器、手动发送和重放记�
 [构建工作流](.github/workflows/release.yml)分别在 Windows x64、Linux x64、Linux ARM64 和 macOS Apple Silicon 上运行 `npm run check` 并打包。Windows 产出未签名的 NSIS 安装程序，Linux 产出两个架构的 DEB。macOS 通过 `REQFOX_MACOS_ZIP` 指定 ZIP 输出路径，保留本地签名及内置代理，不安装到构建机，也不做 Apple 公证。
 
 - 推送到 `main` 会**自动构建**，也可在 Actions → Build and release ReqFox → Run workflow **手动构建**。两种方式都会上传四份独立的安装包，保留 7 天，均不会发布。其他分支推送和 PR 不触发此工作流。
-- **发布前**同步更新 `package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml` 及相关锁文件。推送新建的 `vX.Y.Z` 标签（例如 `v0.1.0`）会触发发布。三个版本必须一致并匹配标签。四个平台全部成功且标签仍指向构建提交时，工作流自动创建 GitHub Release，附四份安装包和 `SHA256SUMS.txt`。
+- **准备版本**时在项目根目录运行 `npm run version:set -- 0.1.1`，将示例版本替换为目标版本。该命令同步 npm、Tauri、Cargo 三份配置和两份锁文件中的项目版本，不提交或打标签。
+- **正式发布**时，先确认 `main` 的四个平台都已构建成功，再给该提交创建并推送新标签 `vX.Y.Z`。工作流检查版本与标签，重新构建四个平台并核对标签指向。成功后自动创建 GitHub Release，附四份安装包和 `SHA256SUMS.txt`。同名正式版已存在时，只补齐缺失附件。已有同名文件校验不符时停止发布，保留原件。
 
 构建任务仅需仓库读取权限。发布任务使用 GitHub 自动提供的 `GITHUB_TOKEN` 和 `contents: write` 权限，无需额外配置 PAT 或签名密钥。
 
@@ -177,6 +184,8 @@ npm run package
 | --- | --- |
 | `npm run check` | TypeScript 检查、JSON 搜索编辑与折叠、筛选与排序测试、Rust 单元测试、随包代理启动和关闭、重定向和取消测试 |
 | `npm run test:json-ui` | 使用临时 Chrome 在本地验证 JSON 搜索定位、节点增删改和发送前确认，不发送测试草稿。 |
+| `npm run test:updates-ui` | 使用临时 Chrome 模拟检查更新、确认下载、校验失败、离线重启提醒和安装交接，不运行安装程序。 |
+| `python3 -m unittest discover -s tests -p test_publish.py` | 使用 Python 3.11+ 离线模拟发布、补传、重试及附件冲突。 |
 | `npm run test:library-ui` | 临时 Chrome 调用测试版 Rust 命令和独立 SQLite，验证收藏、草稿、复制、历史、分组、超限处理和不同窗口宽度。只向本地测试接收器发送。 |
 | `npm run test:tls` | 本地 HTTPS 服务器、临时信任、证书拒绝、SSE、大响应。需要 Python 3 和支持 `-addext` 的 OpenSSL。 |
 | `npm run test:uploads` | Chrome 和 Edge 在两个本地 HTTPS 测试域名上传磁盘文件，验证全域与精确域名、中文文件名、重复字段、8 MiB 附近及超限处理，并逐字节比对重放。 |

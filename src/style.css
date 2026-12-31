@@ -406,6 +406,16 @@ body:has(.resize-handle:active) { cursor: col-resize; user-select: none; -webkit
 .settings-nav { padding: .36rem var(--gutter) 0; overflow-x: auto; }
 .settings-nav button { height: 3.24rem; padding: 0 1rem; }
 .settings h3 { font-size: 1.18rem; }
+.update-header { gap: 1rem; margin-bottom: 1rem; }
+.update-header img { width: 3.5rem; }
+.update-header button { margin-left: auto; }
+.update-details .update-notes {
+  margin: 1rem 0; padding: .8rem 1rem; background: var(--hover); border-radius: 8px;
+  white-space: pre-wrap; overflow: auto; max-height: 24vh;
+}
+.update-details progress { display: block; width: 100%; margin: 1rem 0 .4rem; accent-color: var(--accent); }
+.update-details .warn, .update-details .error { margin-top: 1rem; }
+.update-details .dialog-buttons { flex-wrap: wrap; }
 .resume-setting { margin: 1rem 0 .5rem; cursor: pointer; }
 @container workspace (max-width: 860px) {
   .debug-header { gap: .52rem; padding-inline: .85rem; }
@@ -418,12 +428,13 @@ body:has(.resize-handle:active) { cursor: col-resize; user-select: none; -webkit
 @container workspace (max-width: 710px) {
   .debug-header h1 { font-size: 1.35rem; }
   .debug-header .mode-tabs span { display: none; }
+  .settings-nav button { padding-inline: .45rem; }
+  .settings-nav button svg { display: none; }
 }
 @container workspace (max-width: 580px) {
   .debug-header h1 { display: none; }
   .debug-header .mode-tabs button { padding-inline: .33rem; font-size: .92rem; }
   .settings-nav button { font-size: .94rem; padding-inline: .42rem; gap: .32rem; }
-  .settings-nav button svg { display: none; }
 }
 @container (max-width: 158px) {
   .brand { padding-left: .3rem; font-size: min(1.56rem, 22px); }
