@@ -3,6 +3,7 @@ name: Build and release ReqFox
 'on':
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
@@ -10,7 +11,7 @@ permissions:
 
 jobs:
   version:
-    if: github.event_name == 'workflow_dispatch' || github.event.created
+    if: github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/main' && !github.event.deleted) || github.event.created
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.check.outputs.version }}
@@ -30,8 +31,9 @@ jobs:
           cargo = tomllib.loads(Path("src-tauri/Cargo.toml").read_text())["package"]["version"]
           if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or version != tauri or version != cargo:
               raise SystemExit(f"Expected matching X.Y.Z versions: npm={version}, Tauri={tauri}, Cargo={cargo}")
-          if os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF_NAME"] != f"v{version}":
-              raise SystemExit(f"Expected tag v{version}")
+          if os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF_TYPE"] == "tag":
+              if os.environ["GITHUB_REF_NAME"] != f"v{version}":
+                  raise SystemExit(f"Expected tag v{version}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               print(f"version={version}", file=output)
 

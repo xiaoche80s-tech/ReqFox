@@ -141,8 +141,8 @@ MCP 仅向所选会话开放，排除其他浏览器、手动发送和重放记�
 
 [构建工作流](.github/workflows/release.yml)分别在 Windows x64、Linux x64、Linux ARM64 和 macOS Apple Silicon 上运行 `npm run check` 并打包。Windows 产出未签名的 NSIS 安装程序，Linux 产出两个架构的 DEB。macOS 通过 `REQFOX_MACOS_ZIP` 指定 ZIP 输出路径，保留本地签名及内置代理，不安装到构建机，也不做 Apple 公证。
 
-- 在 Actions → Build and release ReqFox → Run workflow **手动构建**。四份安装包作为独立构建产物保留 7 天，手动运行不会发布。
-- **发布前**同步更新 `package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml` 及相关锁文件。推送新建的 `vX.Y.Z` 标签（例如 `v0.1.0`）会触发发布。三个版本必须一致并匹配标签。四个平台全部成功且标签仍指向构建提交时，工作流自动创建 GitHub Release，附四份安装包和 `SHA256SUMS.txt`。普通分支推送和 PR 不触发此工作流。
+- 推送到 `main` 会**自动构建**，也可在 Actions → Build and release ReqFox → Run workflow **手动构建**。两种方式都会上传四份独立的安装包，保留 7 天，均不会发布。其他分支推送和 PR 不触发此工作流。
+- **发布前**同步更新 `package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml` 及相关锁文件。推送新建的 `vX.Y.Z` 标签（例如 `v0.1.0`）会触发发布。三个版本必须一致并匹配标签。四个平台全部成功且标签仍指向构建提交时，工作流自动创建 GitHub Release，附四份安装包和 `SHA256SUMS.txt`。
 
 构建任务仅需仓库读取权限。发布任务使用 GitHub 自动提供的 `GITHUB_TOKEN` 和 `contents: write` 权限，无需额外配置 PAT 或签名密钥。
 
