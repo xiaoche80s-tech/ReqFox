@@ -7,7 +7,7 @@ ReqFox 支持 Windows、Linux 和 macOS。**网络调试**用于抓取浏览器�
 从[源码打包](#从源码运行与验证)后，按系统安装或启动。应用内置代理引擎和采集脚本，无需另装 Python、Node.js 或 Rust。浏览器调试需要本机安装 Chrome 或 Edge。
 
 - **Windows x64** 双击 `ReqFox_0.1.0_x64-setup.exe`，安装后从开始菜单打开 ReqFox。安装包未做代码签名。
-- **Linux x64 / ARM64** 在安装包目录执行 `sudo apt install ./ReqFox_0.1.0_amd64.deb`，ARM64 使用 `ReqFox_0.1.0_arm64.deb`。安装后从应用菜单或终端运行 `flowlens`。
+- **Linux x64 / ARM64** 在安装包目录执行 `sudo apt install ./ReqFox_0.1.0_amd64.deb`，ARM64 使用 `ReqFox_0.1.0_arm64.deb`。安装后从应用菜单或终端运行 `reqfox`。
 - **macOS 13+（Apple Silicon）** 打包后从“应用程序”打开 ReqFox，或运行 `open /Applications/ReqFox.app`。应用使用本地签名，未做 Apple 公证。
 
 ### 网络调试
@@ -75,10 +75,10 @@ ReqFox 支持 Windows、Linux 和 macOS。**网络调试**用于抓取浏览器�
 
 ### 数据库存储
 
-默认打开本机 SQLite，无需数据库服务。文件位于本机应用数据目录下的 `dev.flowlens.desktop/library/requests.sqlite3`。Windows 使用 `%LOCALAPPDATA%`，Linux 使用 `$XDG_DATA_HOME`（默认 `~/.local/share`），macOS 使用 `~/Library/Application Support`。**收藏及本机暂存不额外加密**，可能包含 Cookie、令牌、上传文件及响应数据。请限制数据库和备份的访问权限。
+默认打开本机 SQLite，无需数据库服务。文件位于本机应用数据目录下的 `dev.reqfox.desktop/library/requests.sqlite3`。Windows 使用 `%LOCALAPPDATA%`，Linux 使用 `$XDG_DATA_HOME`（默认 `~/.local/share`），macOS 使用 `~/Library/Application Support`。**收藏及本机暂存不额外加密**，可能包含 Cookie、令牌、上传文件及响应数据。请限制数据库和备份的访问权限。
 
 1. 打开“设置 → 数据库与历史 → 添加数据库”，选择 MySQL 或 PostgreSQL，填写已有数据库的连接信息。默认使用 TLS，验证证书和主机名。macOS 将密码单独保存在钥匙串。Windows 和 Linux 暂时只能测试带密码的连接，不能保存这类连接。
-2. “测试连接”只检查连通性和配置。“保存并使用”在指定库中初始化 `flowlens_` 前缀的表，需具备建表和读写权限。推荐使用独立数据库。MySQL 的 `max_allowed_packet` 需大于 16 MiB，建议至少 32 MiB，以容纳两侧正文和元数据。
+2. “测试连接”只检查连通性和配置。“保存并使用”在指定库中初始化 `reqfox_` 前缀的表，需具备建表和读写权限。推荐使用独立数据库。MySQL 的 `max_allowed_packet` 需大于 16 MiB，建议至少 32 MiB，以容纳两侧正文和元数据。
 3. 用顶部下拉框切换库，各库相互独立。移除连接保留远端数据，同时移除本机连接配置和对应密码。待补存记录处理完成后才能移除该连接。
 4. 发送前先写入请求记录。如果此时无法写入目标库，HTTP 请求不会发出。发送后若外部库断开，结果暂存到本机，应用启动时和运行中约每 15 秒尝试补存。可点“立即重试”。只会补存到原库、原收藏和原发送编号，收到确认后移除暂存。若提示“发送结果未保存”，请先保留当前结果并检查磁盘与数据库状态。
 
@@ -108,12 +108,12 @@ ReqFox 支持 Windows、Linux 和 macOS。**网络调试**用于抓取浏览器�
 
 需要使用长期本机 CA 时，在“设置 → 抓包与证书”中点击“检查本机 CA”，定位公开证书 `mitmproxy-ca-cert.pem`，核对页面显示的 SHA-256 指纹，按页面说明在登录钥匙串中确认信任。返回应用重新检查，勾选“新会话改用本机 CA 解密 HTTPS”，停止并重新启动目标调试实例。该模式只显示经过代理的流量。只在获准调试的环境中使用。
 
-本机 CA 存于 `~/Library/Application Support/dev.flowlens.desktop/ca/`。目录权限为 `0700`。只导入公开证书，不要复制或分享同目录的私钥。钥匙串信任可能影响其他应用，停止调试不会移除信任。撤销时先结束解密会话，在钥匙串中只移除指纹匹配的证书，回到应用重新检查。企业策略可能阻止独立配置或代理，应用会显示连接错误。
+本机 CA 存于 `~/Library/Application Support/dev.reqfox.desktop/ca/`。目录权限为 `0700`。只导入公开证书，不要复制或分享同目录的私钥。钥匙串信任可能影响其他应用，停止调试不会移除信任。撤销时先结束解密会话，在钥匙串中只移除指纹匹配的证书，回到应用重新检查。企业策略可能阻止独立配置或代理，应用会显示连接错误。
 
 ## 连接 Codex 或其他 MCP 客户端
 
 1. 在 ReqFox 打开一个调试窗口，进入“设置 → MCP 共享”，选择一个已连接的浏览器。列表和详情默认只读。只有确实需要时才勾选正文权限。
-2. 点“开启共享”。在终端执行应用生成的完整 `codex mcp add flowlens -- …` 命令，重新连接客户端。其他支持 stdio 的客户端可复制下方 JSON 配置。
+2. 点“开启共享”。在终端执行应用生成的完整 `codex mcp add reqfox -- …` 命令，重新连接客户端。其他支持 stdio 的客户端可复制下方 JSON 配置。
 3. 可以让客户端执行“列出 ReqFox 共享会话，查看最近 5 个 POST 的状态和耗时”。MCP 只能查询该次授权所选会话已有和新增的抓包，不能发送、重放或修改请求。
 
 | 工具 | 参数与返回内容 |
@@ -123,7 +123,7 @@ ReqFox 支持 Windows、Linux 和 macOS。**网络调试**用于抓取浏览器�
 | `get_exchange` | 用 `id` 读取摘要与脱敏后的头部，不含正文。 |
 | `get_body` | 用 `id`、`side` 读取已授权的请求或响应正文。`side` 为 `request` 或 `response`。可用 `offset` 和 `length` 按 Unicode 字符分页，每次最多 16,384 个字符。 |
 
-每次授权使用独立的本机通信通道。Windows 使用命名管道，复制的命令在 PowerShell 中运行。Linux 和 macOS 使用 Unix 套接字。**停止共享、结束对应会话或退出应用，旧连接和旧命令即失效**。重新共享后应复制新命令。如需清理客户端保存的条目，可在自己执行过添加命令的环境运行 `codex mcp remove flowlens`。
+每次授权使用独立的本机通信通道。Windows 使用命名管道，复制的命令在 PowerShell 中运行。Linux 和 macOS 使用 Unix 套接字。**停止共享、结束对应会话或退出应用，旧连接和旧命令即失效**。重新共享后应复制新命令。如需清理客户端保存的条目，可在自己执行过添加命令的环境运行 `codex mcp remove reqfox`。
 
 MCP 仅向所选会话开放，排除其他浏览器、手动发送和重放记录。查询串整体隐藏，头部只显示允许列表中的字段值。路径、部分允许显示的头部和已授权正文仍可能含有隐私数据，交给模型后可能进入外部上下文。已交付的内容不能通过停止共享收回。
 
@@ -172,17 +172,17 @@ npm run package
 | `npm run test:tls` | 本地 HTTPS 服务器、临时信任、证书拒绝、SSE、大响应。需要 Python 3 和支持 `-addext` 的 OpenSSL。 |
 | `npm run test:uploads` | Chrome 和 Edge 在两个本地 HTTPS 测试域名上传磁盘文件，验证全域与精确域名、中文文件名、重复字段、8 MiB 附近及超限处理，并逐字节比对重放。 |
 | `npm run test:e2e` | 真实 Chrome、Edge、非代理对照实例、新标签页、回环 POST、重定向、gzip 正文、重放和独立 MCP SDK。要求两个浏览器均可用，本机有可用的 `en*` IPv4 地址。 |
-| `npm run test:https-page` | 另行联网测试。Chrome 和 Edge 各自访问公开示例页 `https://example.com/`，检查实际 GET、请求头、响应头、正文和 HTTPS 重放。可加 `FLOWLENS_TEST_UPLOAD_ALL=1` 验证全域模式。 |
+| `npm run test:https-page` | 另行联网测试。Chrome 和 Edge 各自访问公开示例页 `https://example.com/`，检查实际 GET、请求头、响应头、正文和 HTTPS 重放。可加 `REQFOX_TEST_UPLOAD_ALL=1` 验证全域模式。 |
 | `npm run test:codex` | 在上述端到端测试基础上，用临时配置启动本机 Codex app-server，逐个调用四个工具。需要支持相应接口的 Codex CLI。 |
 | `npm test` | 依次运行检查、JSON 和运维请求界面、TLS、文件上传与浏览器端到端测试。默认无需安装 Codex。 |
 
-可选的外部数据库集成测试会向**一次性测试库**写入数据。准备两个只监听本机的 `fl_tests` 数据库，用户分别为 MySQL 的 `fl_test` 和 PostgreSQL 的 `flowlens`。设置 `FLOW_MY_PORT`、`FLOW_MY_PASS`、`FLOW_PG_PORT`、`FLOW_PG_PASS` 四个环境变量后，执行 `node scripts/desktop.mjs test library::tests::external_ -- --ignored`。同一环境执行 `npm run test:library-ui` 会额外验证跨库复制。测试连接关闭 TLS，不能使用业务库。
+可选的外部数据库集成测试会向**一次性测试库**写入数据。准备两个只监听本机的 `fl_tests` 数据库，用户分别为 MySQL 的 `fl_test` 和 PostgreSQL 的 `reqfox`。设置 `FLOW_MY_PORT`、`FLOW_MY_PASS`、`FLOW_PG_PORT`、`FLOW_PG_PASS` 四个环境变量后，执行 `node scripts/desktop.mjs test library::tests::external_ -- --ignored`。同一环境执行 `npm run test:library-ui` 会额外验证跨库复制。测试连接关闭 TLS，不能使用业务库。
 
 以下命令使用已打包的 MCP 可执行文件进行完整复测。测试在临时环境调用工具，不创建模型对话轮次，不修改日常 Codex 配置。
 
 ```sh
-FLOWLENS_TEST_APP="/Applications/ReqFox.app/Contents/MacOS/flowlens" \
-FLOWLENS_TEST_CODEX=1 npm test
+REQFOX_TEST_APP="/Applications/ReqFox.app/Contents/MacOS/reqfox" \
+REQFOX_TEST_CODEX=1 npm test
 ```
 
 端到端测试使用临时 HTTP 服务和随机路径，浏览器各发送 100 个带标记的请求。预期 Chrome 和 Edge 分别捕获自己的 100 个，未配置代理的对照实例捕获 0 个。重复提交同一个操作 ID 后主测试服务器合计只收到 301 个 POST，另一个回环服务单独验证新标签页与压缩响应。撤销测试中出现“共享未开启或已撤销”是预期结果。

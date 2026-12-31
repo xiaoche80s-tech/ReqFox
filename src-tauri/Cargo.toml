@@ -1,5 +1,5 @@
 [package]
-name = "flowlens"
+name = "reqfox"
 version = "0.1.0"
 description = "Local HTTP traffic inspector for Chrome and Edge"
 edition = "2024"

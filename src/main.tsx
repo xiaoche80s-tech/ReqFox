@@ -65,18 +65,18 @@ function App() {
   const filter = (patch: Partial<Filters>) => setFilters((prev) => ({ ...prev, ...patch }))
   const [chosen, choose] = useState('')
   const [mode, setMode] = useState<CaptureMode>(() =>
-    localStorage.getItem('flowlens.uploadScope') === 'all' ? 'all' : 'browser',
+    localStorage.getItem('reqfox.uploadScope') === 'all' ? 'all' : 'browser',
   )
   const [hosts, setHosts] = useState('')
   const changeMode = (next: CaptureMode) => {
-    if (next === 'all') localStorage.setItem('flowlens.uploadScope', next)
-    else localStorage.removeItem('flowlens.uploadScope')
+    if (next === 'all') localStorage.setItem('reqfox.uploadScope', next)
+    else localStorage.removeItem('reqfox.uploadScope')
     setMode(next)
   }
   const [busy, setBusy] = useState<Browser>()
   const [message, notify] = useState('')
   const [confirm, ask] = useState<{ title: string; text: string; action: string; accept: () => void }>()
-  const [resume, setResume] = useState(() => localStorage.getItem('flowlens.resumeAfterClear') !== 'false')
+  const [resume, setResume] = useState(() => localStorage.getItem('reqfox.resumeAfterClear') !== 'false')
   const [tabs, setTabs] = useState<Tab[]>([])
   const [tabKey, select] = useState('')
   const sessions = state?.sessions ?? []
@@ -457,7 +457,7 @@ function App() {
             setHosts={setHosts}
             resume={resume}
             setResume={(checked) => {
-              localStorage.setItem('flowlens.resumeAfterClear', String(checked))
+              localStorage.setItem('reqfox.resumeAfterClear', String(checked))
               setResume(checked)
             }}
           />

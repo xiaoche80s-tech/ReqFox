@@ -7,7 +7,7 @@ use tokio::{
 use uuid::Uuid;
 
 fn name(id: Uuid) -> String {
-    format!(r"\\.\pipe\flowlens-{id}")
+    format!(r"\\.\pipe\reqfox-{id}")
 }
 
 pub(super) struct Listener {

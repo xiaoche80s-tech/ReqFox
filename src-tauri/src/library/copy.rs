@@ -75,7 +75,7 @@ impl Store {
         }
         let mut items = vec![];
         for item in catalog.items {
-            let runs=self.q("SELECT id,ordinal,payload_size,summary FROM flowlens_records WHERE item_id=? ORDER BY ordinal DESC")
+            let runs=self.q("SELECT id,ordinal,payload_size,summary FROM reqfox_records WHERE item_id=? ORDER BY ordinal DESC")
                 .bind(&item.id).fetch_all(&mut *c).await?;
             let mut chosen = vec![];
             let mut draft_size = 0;
@@ -152,7 +152,7 @@ impl Store {
         // Check the receipt before reading the source again. Its rows may already
         // have changed or been removed since the previous COMMIT succeeded.
         if let Some(row) = target
-            .q("SELECT result_id FROM flowlens_copies WHERE id=?")
+            .q("SELECT result_id FROM reqfox_copies WHERE id=?")
             .bind(&s.operation)
             .fetch_optional(&mut *tx)
             .await?
@@ -215,7 +215,7 @@ impl Store {
         }
         if let Some(mut read) = source {
             let revision: i64 = self
-                .q("SELECT change_no FROM flowlens_library WHERE store_id=?")
+                .q("SELECT change_no FROM reqfox_library WHERE store_id=?")
                 .bind(&self.identity)
                 .fetch_one(&mut *read)
                 .await?
@@ -227,7 +227,7 @@ impl Store {
         }
         let id = first.ok_or("没有可复制的内容")?;
         target
-            .q("INSERT INTO flowlens_copies (id,result_id) VALUES (?,?)")
+            .q("INSERT INTO reqfox_copies (id,result_id) VALUES (?,?)")
             .bind(&s.operation)
             .bind(&id)
             .execute(&mut *tx)

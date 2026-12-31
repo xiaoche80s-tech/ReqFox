@@ -9,8 +9,8 @@ const panels = {
   headers: { label: '请求头名称与值', ratio: 0.32, min: 68, right: 130 },
 }
 type Panel = keyof typeof panels
-const prefix = 'flowlens.layout.'
-const eventName = 'flowlens-layout'
+const prefix = 'reqfox.layout.'
+const eventName = 'reqfox-layout'
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
 
 function subscribe(listener: () => void) {

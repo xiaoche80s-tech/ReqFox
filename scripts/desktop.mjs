@@ -18,7 +18,7 @@ if (args[0] === 'e2e') {
   const proxySettings = () => execFileSync('/usr/sbin/scutil', ['--proxy'])
   const initial = process.platform === 'darwin' && proxySettings()
   try {
-    if (!process.env.FLOWLENS_TEST_APP) execFileSync('cargo', ['build'], options)
+    if (!process.env.REQFOX_TEST_APP) execFileSync('cargo', ['build'], options)
     execFileSync('cargo', ['test', 'browsers_replay_mcp', '--', '--ignored', '--nocapture'], options)
   } finally {
     if (initial && !initial.equals(proxySettings())) throw Error('系统代理配置在测试期间发生变化')

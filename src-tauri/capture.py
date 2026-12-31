@@ -12,9 +12,9 @@ from pathlib import Path
 
 from mitmproxy import ctx, http
 
-PROBE = os.environ.get("FLOWLENS_PROBE", "")
-INSPECT_TLS = os.environ.get("FLOWLENS_TLS") == "1"
-UPLOAD_SCOPE = os.environ.get("FLOWLENS_SESSION_CA")
+PROBE = os.environ.get("REQFOX_PROBE", "")
+INSPECT_TLS = os.environ.get("REQFOX_TLS") == "1"
+UPLOAD_SCOPE = os.environ.get("REQFOX_SESSION_CA")
 MAX_BODY = 8 * 1024 * 1024
 
 

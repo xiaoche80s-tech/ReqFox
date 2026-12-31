@@ -487,7 +487,7 @@ function ConnectionForm({
       </fieldset>
       {!opts.tls && <p className="warn">关闭 TLS 后，连接可能以明文传输敏感数据。仅用于受信任的网络。</p>}
       <p className="storage-notice">
-        测试连接只检查可用性。保存时会在指定库中初始化 flowlens_ 开头的表，不会迁移已有请求。
+        测试连接只检查可用性。保存时会在指定库中初始化 reqfox_ 开头的表，不会迁移已有请求。
       </p>
       {error && <p className="error">{error}</p>}
       {status && (

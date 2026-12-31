@@ -24,7 +24,7 @@ const runner = spawn(
   ['scripts/desktop.mjs', 'test', 'library_ui_bridge', '--', '--ignored', '--nocapture'],
   {
     stdio: ['pipe', 'pipe', 'inherit'],
-    env: { ...process.env, FLOWLENS_LIBRARY_FIXTURE: url },
+    env: { ...process.env, REQFOX_LIBRARY_FIXTURE: url },
   },
 )
 const exit = once(runner, 'exit')
@@ -32,10 +32,10 @@ const lines = createInterface({ input: runner.stdout })
 const queue = []
 const ready = Promise.withResolvers()
 lines.on('line', (line) => {
-  if (line.includes('FLOWLENS_READY')) ready.resolve()
-  const pos = line.indexOf('FLOWLENS_RESULT ')
+  if (line.includes('REQFOX_READY')) ready.resolve()
+  const pos = line.indexOf('REQFOX_RESULT ')
   if (pos < 0) return
-  const result = JSON.parse(line.slice(pos + 'FLOWLENS_RESULT '.length))
+  const result = JSON.parse(line.slice(pos + 'REQFOX_RESULT '.length))
   const pending = queue.shift()
   if ('Err' in result) pending.reject(new Error(result.Err))
   else pending.resolve(result.Ok)
@@ -54,10 +54,10 @@ const layoutReady = () =>
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
   )
 const shot = async (file) => {
-  if (process.env.FLOWLENS_SCREENSHOTS && page) {
+  if (process.env.REQFOX_SCREENSHOTS && page) {
     await page.screenshot({
       animations: 'disabled',
-      path: process.env.FLOWLENS_SCREENSHOTS + '/' + file + '.png',
+      path: process.env.REQFOX_SCREENSHOTS + '/' + file + '.png',
     })
   }
 }
@@ -149,9 +149,9 @@ try {
   // Resetting the navigation pane also resizes the adjacent grid on the next layout pass.
   await page.waitForFunction(() => {
     const grid = document.querySelector('.inspect-split')
-    const ratio = Number(localStorage.getItem('flowlens.layout.traffic'))
+    const ratio = Number(localStorage.getItem('reqfox.layout.traffic'))
     return (
-      !localStorage.getItem('flowlens.layout.sidebar') &&
+      !localStorage.getItem('reqfox.layout.sidebar') &&
       Math.abs(grid.firstElementChild.getBoundingClientRect().width - grid.clientWidth * ratio) < 1
     )
   })
@@ -356,7 +356,7 @@ try {
   assert.equal(await input('清除后自动继续捕获').isChecked(), false)
   assert.equal(await input('所有域名').isChecked(), true)
   assert.equal(
-    await page.evaluate(() => Object.keys(localStorage).some((key) => key.startsWith('flowlens.layout.'))),
+    await page.evaluate(() => Object.keys(localStorage).some((key) => key.startsWith('reqfox.layout.'))),
     false,
   )
   await click('运维请求')

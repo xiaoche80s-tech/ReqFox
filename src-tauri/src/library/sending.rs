@@ -49,7 +49,7 @@ impl Store {
         let mut tx = self.write().await?;
         let saved = self.put(&mut tx, key, draft).await?;
         let ordinal: i64 = self
-            .q("SELECT COALESCE(MAX(ordinal),0) AS last_run FROM flowlens_records WHERE item_id=?")
+            .q("SELECT COALESCE(MAX(ordinal),0) AS last_run FROM reqfox_records WHERE item_id=?")
             .bind(&saved.id)
             .fetch_one(&mut *tx)
             .await?
@@ -71,12 +71,12 @@ impl Store {
     async fn complete(&self, completion: &Completion) -> Result<()> {
         let mut tx = self.write().await?;
         let run = &completion.exchange.info.id;
-        let row=self.q("SELECT ordinal,summary FROM flowlens_records WHERE id=? AND item_id=? AND ordinal>0")
+        let row=self.q("SELECT ordinal,summary FROM reqfox_records WHERE id=? AND item_id=? AND ordinal>0")
             .bind(run).bind(&completion.item).fetch_optional(&mut *tx).await?
             .ok_or("原始发送记录不存在，补存已暂停")?;
         let info: Summary = serde_json::from_str(&row.try_get::<String, _>("summary")?)?;
         if info.duration.is_none() {
-            self.q("DELETE FROM flowlens_records WHERE id=?")
+            self.q("DELETE FROM reqfox_records WHERE id=?")
                 .bind(run)
                 .execute(&mut *tx)
                 .await?;
@@ -98,7 +98,7 @@ impl Library {
     pub(super) async fn pending(&self) -> Result<HashMap<String, i64>> {
         let mut counts = HashMap::new();
         for row in
-            sqlx::query("SELECT store_id,COUNT(*) AS total FROM flowlens_pending GROUP BY store_id")
+            sqlx::query("SELECT store_id,COUNT(*) AS total FROM reqfox_pending GROUP BY store_id")
                 .fetch_all(&self.local().await?.pool)
                 .await?
         {
@@ -108,7 +108,7 @@ impl Library {
     }
 
     async fn enqueue(&self, id: &str, completion: &Completion) -> Result<()> {
-        sqlx::query("INSERT INTO flowlens_pending(id,store_id,result) VALUES(?,?,?)")
+        sqlx::query("INSERT INTO reqfox_pending(id,store_id,result) VALUES(?,?,?)")
             .bind(&completion.exchange.info.id)
             .bind(id)
             .bind(serde_json::to_string(completion)?)
@@ -118,7 +118,7 @@ impl Library {
     }
 
     async fn remove_pending(&self, id: &str) -> Result<()> {
-        sqlx::query("DELETE FROM flowlens_pending WHERE id=?")
+        sqlx::query("DELETE FROM reqfox_pending WHERE id=?")
             .bind(id)
             .execute(&self.local().await?.pool)
             .await?;
@@ -128,14 +128,14 @@ impl Library {
     async fn flush_one(&self, id: &str) -> Result<()> {
         let db = self.db(id).await?;
         let pool = &self.local().await?.pool;
-        let rows = sqlx::query("SELECT id FROM flowlens_pending WHERE store_id=? ORDER BY rowid")
+        let rows = sqlx::query("SELECT id FROM reqfox_pending WHERE store_id=? ORDER BY rowid")
             .bind(id)
             .fetch_all(pool)
             .await?;
         for row in rows {
             let run: String = row.try_get("id")?;
             if let Some(value) =
-                sqlx::query("SELECT result FROM flowlens_pending WHERE id=? AND store_id=?")
+                sqlx::query("SELECT result FROM reqfox_pending WHERE id=? AND store_id=?")
                     .bind(&run)
                     .bind(id)
                     .fetch_optional(pool)

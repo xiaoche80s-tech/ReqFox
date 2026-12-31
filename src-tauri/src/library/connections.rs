@@ -91,7 +91,7 @@ impl Connection {
 }
 
 #[cfg(target_os = "macos")]
-const SERVICE: &str = "dev.flowlens.desktop.library";
+const SERVICE: &str = "dev.reqfox.desktop.library";
 
 fn password(profile: &Profile) -> Result<String> {
     if !profile.protected {
@@ -126,13 +126,13 @@ impl Library {
                 fs::set_permissions(&path, fs::Permissions::from_mode(0o600))?;
                 let db = Store::open(pool, Kind::Sqlite, true).await?;
                 sqlx::query(
-                    "CREATE TABLE IF NOT EXISTS flowlens_connections
+                    "CREATE TABLE IF NOT EXISTS reqfox_connections
                 (id TEXT PRIMARY KEY, profile TEXT NOT NULL)",
                 )
                 .execute(&db.pool)
                 .await?;
                 sqlx::query(
-                    "CREATE TABLE IF NOT EXISTS flowlens_pending
+                    "CREATE TABLE IF NOT EXISTS reqfox_pending
                 (id TEXT PRIMARY KEY, store_id TEXT NOT NULL, result TEXT NOT NULL)",
                 )
                 .execute(&db.pool)
@@ -143,7 +143,7 @@ impl Library {
     }
 
     pub(super) async fn profiles(&self) -> Result<Vec<Profile>> {
-        let rows = sqlx::query("SELECT profile FROM flowlens_connections ORDER BY rowid")
+        let rows = sqlx::query("SELECT profile FROM reqfox_connections ORDER BY rowid")
             .fetch_all(&self.local().await?.pool)
             .await?;
         rows.iter()
@@ -217,7 +217,7 @@ impl Library {
             options,
             protected: !secret.is_empty(),
         };
-        sqlx::query("INSERT OR REPLACE INTO flowlens_connections (id,profile) VALUES (?,?)")
+        sqlx::query("INSERT OR REPLACE INTO reqfox_connections (id,profile) VALUES (?,?)")
             .bind(&id)
             .bind(serde_json::to_string(&profile)?)
             .execute(&self.local().await?.pool)
@@ -244,7 +244,7 @@ impl Library {
         if _profile.protected {
             let _ = security_framework::passwords::delete_generic_password(SERVICE, id);
         }
-        sqlx::query("DELETE FROM flowlens_connections WHERE id=?")
+        sqlx::query("DELETE FROM reqfox_connections WHERE id=?")
             .bind(id)
             .execute(&self.local().await?.pool)
             .await?;

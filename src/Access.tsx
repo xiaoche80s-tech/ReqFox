@@ -26,11 +26,11 @@ export function Sharing({
     allow(false)
   }, [id])
   const command =
-    share && 'codex mcp add flowlens -- ' + quote(share.executable) + ' --mcp ' + quote(share.socket)
+    share && 'codex mcp add reqfox -- ' + quote(share.executable) + ' --mcp ' + quote(share.socket)
   const configText =
     share &&
     JSON.stringify({
-      mcpServers: { flowlens: { command: share.executable, args: ['--mcp', share.socket] } },
+      mcpServers: { reqfox: { command: share.executable, args: ['--mcp', share.socket] } },
     })
   const config = useMemo(() => parseJsonView(configText), [configText])
   const apply = async () => {

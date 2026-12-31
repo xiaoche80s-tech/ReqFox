@@ -177,7 +177,7 @@ fn remote_settings(kind: Kind) -> (Value, String) {
     let (prefix, user) = if kind == Kind::Mysql {
         ("FLOW_MY", "fl_test")
     } else {
-        ("FLOW_PG", "flowlens")
+        ("FLOW_PG", "reqfox")
     };
     let port: u16 = std::env::var(format!("{prefix}_PORT"))
         .unwrap()
@@ -451,7 +451,7 @@ async fn external_pending_survives_restart() {
         assert!(new.flush().await.is_err());
         assert_eq!(new.pending().await.unwrap()[id], 1);
         let local = &new.local().await.unwrap().pool;
-        let pending: String = sqlx::query("SELECT result FROM flowlens_pending WHERE store_id=?")
+        let pending: String = sqlx::query("SELECT result FROM reqfox_pending WHERE store_id=?")
             .bind(id)
             .fetch_one(local)
             .await
@@ -462,7 +462,7 @@ async fn external_pending_survives_restart() {
         new.flush().await.unwrap();
         // The COMMIT was received but the acknowledgement was lost. A second flush
         // must recognise this operation without creating a second history row.
-        sqlx::query("INSERT INTO flowlens_pending(id,store_id,result) VALUES(?,?,?)")
+        sqlx::query("INSERT INTO reqfox_pending(id,store_id,result) VALUES(?,?,?)")
             .bind(result["run"].as_str().unwrap())
             .bind(id)
             .bind(pending)
@@ -493,7 +493,7 @@ async fn external_pending_survives_restart() {
 #[ignore = "driven by tests/library-ui.mjs"]
 async fn library_ui_bridge() {
     use std::io::{BufRead, Write};
-    let Ok(url) = std::env::var("FLOWLENS_LIBRARY_FIXTURE") else {
+    let Ok(url) = std::env::var("REQFOX_LIBRARY_FIXTURE") else {
         return;
     };
     assert_eq!(
@@ -525,7 +525,7 @@ async fn library_ui_bridge() {
         ] {
             let db = remote(kind).await;
             let profile = json!({"id":db.identity,"name":name,"host":"127.0.0.1","kind":kind,"port":1,"database":"fl_tests","username":"test","tls":false,"protected":false});
-            sqlx::query("INSERT INTO flowlens_connections (id,profile) VALUES (?,?)")
+            sqlx::query("INSERT INTO reqfox_connections (id,profile) VALUES (?,?)")
                 .bind(&db.identity)
                 .bind(profile.to_string())
                 .execute(&f.lib.local().await.unwrap().pool)
@@ -534,7 +534,7 @@ async fn library_ui_bridge() {
             f.lib.remotes.lock().await.insert(db.identity.clone(), db);
         }
     }
-    println!("FLOWLENS_READY");
+    println!("REQFOX_READY");
     for line in std::io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
         let args = &req["args"];
@@ -579,7 +579,7 @@ async fn library_ui_bridge() {
             c => panic!("unexpected test command {c}"),
         };
         println!(
-            "FLOWLENS_RESULT {}",
+            "REQFOX_RESULT {}",
             serde_json::to_string(&result).unwrap()
         );
         std::io::stdout().flush().unwrap();
@@ -638,7 +638,7 @@ async fn folder_history_limit_and_atomic_copy_retry() {
     assert_eq!(estimate["estimate"]["largest"], 3);
     chosen["confirm"] = estimate["estimate"].clone();
     let request = json!({"action":"copy","spec":chosen});
-    sqlx::query("CREATE TRIGGER reject_last BEFORE INSERT ON flowlens_records WHEN NEW.ordinal=2 BEGIN SELECT RAISE(ABORT,'reject record'); END")
+    sqlx::query("CREATE TRIGGER reject_last BEFORE INSERT ON reqfox_records WHEN NEW.ordinal=2 BEGIN SELECT RAISE(ABORT,'reject record'); END")
       .execute(&dest.pool).await.unwrap();
     assert!(
         f.try_call("local", request.clone())

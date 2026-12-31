@@ -8,12 +8,12 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 
 export async function checkCodex(command, socket, exchange) {
-  const home = mkdtempSync(join(tmpdir(), 'flowlens-codex-'))
+  const home = mkdtempSync(join(tmpdir(), 'reqfox-codex-'))
   const env = { PATH: process.env.PATH, TMPDIR: tmpdir(), HOME: home, CODEX_HOME: home }
   const options = { cwd: home, env }
   let server
   try {
-    execFileSync('codex', ['mcp', 'add', 'flowlens', '--', command, '--mcp', socket], options)
+    execFileSync('codex', ['mcp', 'add', 'reqfox', '--', command, '--mcp', socket], options)
     server = spawn('codex', ['app-server'], { ...options, timeout: 30000, stdio: ['pipe', 'pipe', 'ignore'] })
     const lines = createInterface({ input: server.stdout })[Symbol.asyncIterator]()
     let id = 0
@@ -30,14 +30,14 @@ export async function checkCodex(command, socket, exchange) {
       }
     }
     await call('initialize', {
-      clientInfo: { name: 'flowlens-test', version: '1.0' },
+      clientInfo: { name: 'reqfox-test', version: '1.0' },
       capabilities: { experimentalApi: true },
     })
     emit({ method: 'initialized' })
     // No model turn is submitted. Only operate on the synthetic requests above.
     const { thread } = await call('thread/start', { cwd: home, ephemeral: true })
     const threadId = thread.id
-    const { data } = await call('mcpServerStatus/list', { threadId, serverName: 'flowlens' })
+    const { data } = await call('mcpServerStatus/list', { threadId, serverName: 'reqfox' })
     assert.deepEqual(Object.keys(data[0]?.tools ?? {}).sort(), [
       'get_body',
       'get_exchange',
@@ -47,7 +47,7 @@ export async function checkCodex(command, socket, exchange) {
     const invoke = async (tool, args) => {
       const result = await call('mcpServer/tool/call', {
         threadId,
-        server: 'flowlens',
+        server: 'reqfox',
         tool,
         arguments: args,
       })

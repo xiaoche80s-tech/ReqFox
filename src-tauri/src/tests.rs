@@ -80,8 +80,8 @@ async fn browsers_replay_mcp() {
     let mut fixture = Command::new("node")
         .arg(root.join("tests/fixture.mjs"))
         .arg(dir.path())
-        .arg(std::env::var_os("FLOWLENS_TEST_APP").unwrap_or_else(|| {
-            root.join("src-tauri/target/debug/flowlens")
+        .arg(std::env::var_os("REQFOX_TEST_APP").unwrap_or_else(|| {
+            root.join("src-tauri/target/debug/reqfox")
                 .into_os_string()
         }))
         .arg(Browser::Chrome.executable().unwrap())
@@ -653,7 +653,7 @@ async fn https_page_details() {
     let core = Core::new(engine);
     for browser in [Browser::Chrome, Browser::Edge] {
         let mut route = route::Route::current().await;
-        route.upload_all = std::env::var_os("FLOWLENS_TEST_UPLOAD_ALL").is_some();
+        route.upload_all = std::env::var_os("REQFOX_TEST_UPLOAD_ALL").is_some();
         let id = core.start(browser, false, route).await.unwrap();
         let marker = dir.path().join(browser.name());
         for _ in 0..550 {

@@ -11,7 +11,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "types": ["vite/client"],
-    "tsBuildInfoFile": "./node_modules/.cache/flowlens.tsbuildinfo"
+    "tsBuildInfoFile": "./node_modules/.cache/reqfox.tsbuildinfo"
   },
   "include": ["src"]
 }

@@ -53,7 +53,7 @@ impl Share {
         #[cfg(unix)]
         let (dir, socket, listener) = {
             let dir = tempfile::Builder::new()
-                .prefix("flowlens-")
+                .prefix("reqfox-")
                 .rand_bytes(24)
                 .permissions(std::fs::Permissions::from_mode(0o700))
                 .tempdir_in("/tmp")?;

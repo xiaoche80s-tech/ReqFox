@@ -19,17 +19,17 @@ const release = {
   'win32-x64': {
     suffix: 'windows-x86_64.zip',
     checksum: '7c0df697f90f2205b506ce35615cab37573ea689ae2d6bcafd332e8754cd228f',
-    program: 'flowlens-mitmdump-x86_64-pc-windows-msvc.exe',
+    program: 'reqfox-mitmdump-x86_64-pc-windows-msvc.exe',
   },
   'linux-x64': {
     suffix: 'linux-x86_64.tar.gz',
     checksum: '76d44fbaaf15eeedad04477e768de6e13053ce03ca137be9676c1a90d80e4042',
-    program: 'flowlens-mitmdump-x86_64-unknown-linux-gnu',
+    program: 'reqfox-mitmdump-x86_64-unknown-linux-gnu',
   },
   'linux-arm64': {
     suffix: 'linux-aarch64.tar.gz',
     checksum: '5fb889f1366628d15ebbdfd713a82548fa76a2e94cc4e64dcb41b76dea1148a3',
-    program: 'flowlens-mitmdump-aarch64-unknown-linux-gnu',
+    program: 'reqfox-mitmdump-aarch64-unknown-linux-gnu',
   },
 }[platform]
 if (!release) throw new Error(`尚未支持此平台的代理引擎：${platform}`)

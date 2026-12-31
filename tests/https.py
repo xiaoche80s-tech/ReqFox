@@ -54,7 +54,7 @@ def proxy(tls, ca_dir, trust):
         args += ["--set", f"ssl_verify_upstream_trusted_ca={trust}"]
     if not tls:
         args += ["--ignore-hosts", ".*"]
-    env = dict(os.environ, FLOWLENS_PROBE=PROBE, FLOWLENS_TLS=str(int(tls)))
+    env = dict(os.environ, REQFOX_PROBE=PROBE, REQFOX_TLS=str(int(tls)))
     for key in ["SSLKEYLOGFILE", "MITMPROXY_SSLKEYLOGFILE"]:
         env.pop(key, None)
     with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env) as proc:
@@ -154,7 +154,7 @@ def verify(server, folder):
     print("Untrusted upstream certificate rejected.")
 
 
-with tempfile.TemporaryDirectory(prefix="flowlens-test-") as name:
+with tempfile.TemporaryDirectory(prefix="reqfox-test-") as name:
     folder = Path(name)
     cert, key = folder / "origin.crt", folder / "origin.key"
     subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",

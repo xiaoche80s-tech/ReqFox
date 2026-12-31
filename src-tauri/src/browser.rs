@@ -231,7 +231,7 @@ impl Engine {
         } else {
             tauri::utils::platform::external_bin_dir().map_err(|e| e.to_string())?
         }
-        .join(format!("flowlens-mitmdump{}", env::consts::EXE_SUFFIX));
+        .join(format!("reqfox-mitmdump{}", env::consts::EXE_SUFFIX));
         if !program.is_file() || !script.is_file() {
             return Err("未找到代理引擎，请运行 npm run prepare:proxy".into());
         }
@@ -257,9 +257,9 @@ impl Engine {
             .stderr(Stdio::null())
             .env_remove("SSLKEYLOGFILE")
             .env_remove("MITMPROXY_SSLKEYLOGFILE")
-            .env_remove("FLOWLENS_PROBE")
-            .env_remove("FLOWLENS_TLS")
-            .env_remove("FLOWLENS_SESSION_CA")
+            .env_remove("REQFOX_PROBE")
+            .env_remove("REQFOX_TLS")
+            .env_remove("REQFOX_SESSION_CA")
             .args(["-q", "--set"])
             .arg(format!("confdir={}", dir.display()))
             .args(["--set", "flow_detail=0", "-s"])
@@ -307,8 +307,8 @@ impl Engine {
         };
         let mut cmd = self.command(dir);
         cmd.stdin(Stdio::piped())
-            .env("FLOWLENS_PROBE", id)
-            .env("FLOWLENS_TLS", if tls { "1" } else { "0" })
+            .env("REQFOX_PROBE", id)
+            .env("REQFOX_TLS", if tls { "1" } else { "0" })
             .args([
                 "--mode",
                 &mode,
@@ -321,7 +321,7 @@ impl Engine {
             ]);
         if route.uploads() {
             cmd.env(
-                "FLOWLENS_SESSION_CA",
+                "REQFOX_SESSION_CA",
                 if route.upload_all { "all" } else { "selected" },
             );
             if !route.upload_all {
@@ -415,11 +415,11 @@ pub async fn run(
     let tls = session.tls || route.uploads();
     browser.policy_check()?;
     let binary = browser.executable().ok_or("找不到选定的浏览器")?;
-    let profile = private_dir("flowlens-profile-").map_err(|e| e.to_string())?;
+    let profile = private_dir("reqfox-profile-").map_err(|e| e.to_string())?;
     // A fresh issuer per debug instance. Its key never enters the system keychain.
     let ca = route
         .uploads()
-        .then(|| private_dir("flowlens-ca-"))
+        .then(|| private_dir("reqfox-ca-"))
         .transpose()
         .map_err(|e| e.to_string())?;
     let dir = ca.as_ref().map_or(engine.dir.as_path(), |d| d.path());

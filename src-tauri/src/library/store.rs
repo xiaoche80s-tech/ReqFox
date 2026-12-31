@@ -179,11 +179,11 @@ impl Store {
                 Kind::Sqlite => ("BLOB", "TEXT", ""),
             };
             for ddl in [
-                "flowlens_library (singleton BIGINT PRIMARY KEY, store_id VARCHAR(36) NOT NULL, keep_count BIGINT NOT NULL, change_no BIGINT NOT NULL)",
-                "flowlens_folders (id VARCHAR(36) PRIMARY KEY, parent_id VARCHAR(36) NOT NULL, title VARCHAR(200) NOT NULL)",
-                "flowlens_requests (id VARCHAR(36) PRIMARY KEY, folder_id VARCHAR(36) NOT NULL, title VARCHAR(200) NOT NULL, method VARCHAR(64) NOT NULL, url FL_TEXT NOT NULL, revision VARCHAR(36) NOT NULL, missing BIGINT NOT NULL, edited BIGINT NOT NULL)",
-                "flowlens_records (id VARCHAR(36) PRIMARY KEY, item_id VARCHAR(36) NOT NULL, ordinal BIGINT NOT NULL, summary FL_TEXT NOT NULL, metadata FL_TEXT NOT NULL, request_data FL_BYTES, response_data FL_BYTES, payload_size BIGINT NOT NULL, UNIQUE(item_id, ordinal))",
-                "flowlens_copies (id VARCHAR(36) PRIMARY KEY, result_id VARCHAR(36) NOT NULL)",
+                "reqfox_library (singleton BIGINT PRIMARY KEY, store_id VARCHAR(36) NOT NULL, keep_count BIGINT NOT NULL, change_no BIGINT NOT NULL)",
+                "reqfox_folders (id VARCHAR(36) PRIMARY KEY, parent_id VARCHAR(36) NOT NULL, title VARCHAR(200) NOT NULL)",
+                "reqfox_requests (id VARCHAR(36) PRIMARY KEY, folder_id VARCHAR(36) NOT NULL, title VARCHAR(200) NOT NULL, method VARCHAR(64) NOT NULL, url FL_TEXT NOT NULL, revision VARCHAR(36) NOT NULL, missing BIGINT NOT NULL, edited BIGINT NOT NULL)",
+                "reqfox_records (id VARCHAR(36) PRIMARY KEY, item_id VARCHAR(36) NOT NULL, ordinal BIGINT NOT NULL, summary FL_TEXT NOT NULL, metadata FL_TEXT NOT NULL, request_data FL_BYTES, response_data FL_BYTES, payload_size BIGINT NOT NULL, UNIQUE(item_id, ordinal))",
+                "reqfox_copies (id VARCHAR(36) PRIMARY KEY, result_id VARCHAR(36) NOT NULL)",
             ] {
                 let ddl = ddl.replace("FL_BYTES", binary).replace("FL_TEXT", text);
                 sqlx::query(AssertSqlSafe(format!(
@@ -192,7 +192,7 @@ impl Store {
                 .execute(&db.pool)
                 .await?;
             }
-            let init = db.q("INSERT INTO flowlens_library (singleton,store_id,keep_count,change_no) SELECT 1,?,100,0 WHERE NOT EXISTS (SELECT 1 FROM flowlens_library WHERE singleton=1)")
+            let init = db.q("INSERT INTO reqfox_library (singleton,store_id,keep_count,change_no) SELECT 1,?,100,0 WHERE NOT EXISTS (SELECT 1 FROM reqfox_library WHERE singleton=1)")
                 .bind(uid()).execute(&db.pool).await;
             if let Err(e) = init
                 && !e
@@ -203,7 +203,7 @@ impl Store {
             }
         }
         db.identity = db
-            .q("SELECT store_id FROM flowlens_library WHERE singleton=1")
+            .q("SELECT store_id FROM reqfox_library WHERE singleton=1")
             .fetch_one(&db.pool)
             .await?
             .try_get("store_id")?;
@@ -215,7 +215,7 @@ impl Store {
     pub async fn write(&self) -> Result<Transaction<'static, Any>> {
         let mut tx = self.pool.begin().await?;
         let result = self
-            .q("UPDATE flowlens_library SET change_no=change_no+1 WHERE store_id=? AND singleton=1")
+            .q("UPDATE reqfox_library SET change_no=change_no+1 WHERE store_id=? AND singleton=1")
             .bind(&self.identity)
             .execute(&mut *tx)
             .await?;
@@ -227,7 +227,7 @@ impl Store {
 
     pub async fn limit(&self, c: &mut Conn) -> Result<i64> {
         Ok(self
-            .q("SELECT keep_count FROM flowlens_library WHERE store_id=?")
+            .q("SELECT keep_count FROM reqfox_library WHERE store_id=?")
             .bind(&self.identity)
             .fetch_one(c)
             .await?
@@ -236,13 +236,13 @@ impl Store {
 
     pub async fn catalog(&self, c: &mut Conn) -> Result<Catalog> {
         let meta = self
-            .q("SELECT keep_count,change_no FROM flowlens_library WHERE store_id=?")
+            .q("SELECT keep_count,change_no FROM reqfox_library WHERE store_id=?")
             .bind(&self.identity)
             .fetch_one(&mut *c)
             .await?;
         let mut folders = Vec::new();
         for row in self
-            .q("SELECT id,parent_id,title FROM flowlens_folders ORDER BY title,id")
+            .q("SELECT id,parent_id,title FROM reqfox_folders ORDER BY title,id")
             .fetch_all(&mut *c)
             .await?
         {
@@ -256,8 +256,8 @@ impl Store {
         for row in self
             .q(
                 "SELECT r.id,folder_id,title,method,url,revision,missing,d.summary,
-            (SELECT COUNT(*) FROM flowlens_records s WHERE s.item_id=r.id AND s.ordinal>0) AS total
-            FROM flowlens_requests r JOIN flowlens_records d ON d.item_id=r.id AND d.ordinal=0
+            (SELECT COUNT(*) FROM reqfox_records s WHERE s.item_id=r.id AND s.ordinal>0) AS total
+            FROM reqfox_requests r JOIN reqfox_records d ON d.item_id=r.id AND d.ordinal=0
             ORDER BY edited DESC,r.id",
             )
             .fetch_all(c)
@@ -287,7 +287,7 @@ impl Store {
     pub async fn folder_exists(&self, c: &mut Conn, id: &str) -> Result<()> {
         if !id.is_empty()
             && self
-                .q("SELECT id FROM flowlens_folders WHERE id=?")
+                .q("SELECT id FROM reqfox_folders WHERE id=?")
                 .bind(id)
                 .fetch_optional(c)
                 .await?
@@ -316,13 +316,13 @@ impl Store {
                     return Err("不能将收藏夹移到自身或子目录".into());
                 }
                 next = self
-                    .q("SELECT parent_id FROM flowlens_folders WHERE id=?")
+                    .q("SELECT parent_id FROM reqfox_folders WHERE id=?")
                     .bind(next)
                     .fetch_one(&mut *c)
                     .await?
                     .try_get("parent_id")?;
             }
-            self.q("UPDATE flowlens_folders SET parent_id=?,title=? WHERE id=?")
+            self.q("UPDATE reqfox_folders SET parent_id=?,title=? WHERE id=?")
                 .bind(parent)
                 .bind(name)
                 .bind(id)
@@ -331,7 +331,7 @@ impl Store {
             return Ok(id.to_string());
         }
         let id = uid();
-        self.q("INSERT INTO flowlens_folders (id,parent_id,title) VALUES (?,?,?)")
+        self.q("INSERT INTO reqfox_folders (id,parent_id,title) VALUES (?,?,?)")
             .bind(&id)
             .bind(parent)
             .bind(name)
@@ -341,11 +341,11 @@ impl Store {
     }
 
     pub async fn delete_folder(&self, c: &mut Conn, id: &str) -> Result<()> {
-        if self.q("SELECT id FROM flowlens_folders WHERE parent_id=? UNION ALL SELECT id FROM flowlens_requests WHERE folder_id=? LIMIT 1")
+        if self.q("SELECT id FROM reqfox_folders WHERE parent_id=? UNION ALL SELECT id FROM reqfox_requests WHERE folder_id=? LIMIT 1")
             .bind(id).bind(id).fetch_optional(&mut *c).await?.is_some() {
             return Err("请先移出该收藏夹中的请求和子目录".into());
         }
-        self.q("DELETE FROM flowlens_folders WHERE id=?")
+        self.q("DELETE FROM reqfox_folders WHERE id=?")
             .bind(id)
             .execute(c)
             .await?;
@@ -354,9 +354,9 @@ impl Store {
 
     pub async fn record(&self, c: &mut Conn, item: &str, run: Option<&str>) -> Result<Record> {
         let row=match run {
-            Some(id)=>self.q("SELECT metadata,request_data,response_data FROM flowlens_records WHERE item_id=? AND id=?")
+            Some(id)=>self.q("SELECT metadata,request_data,response_data FROM reqfox_records WHERE item_id=? AND id=?")
                 .bind(item).bind(id).fetch_optional(c).await?,
-            None=>self.q("SELECT metadata,request_data,response_data FROM flowlens_records WHERE item_id=? AND ordinal=0")
+            None=>self.q("SELECT metadata,request_data,response_data FROM reqfox_records WHERE item_id=? AND ordinal=0")
                 .bind(item).fetch_optional(c).await?,
         }.ok_or("请求或历史记录已被删除，请刷新后重试")?;
         Record::unpack(&row)
@@ -399,7 +399,7 @@ impl Store {
             instructions: instructions.to_owned(),
         })?;
         let id = e.info.id.clone();
-        self.q("INSERT INTO flowlens_records
+        self.q("INSERT INTO reqfox_records
             (id,item_id,ordinal,summary,metadata,request_data,response_data,payload_size) VALUES (?,?,?,?,?,?,?,?)")
             .bind(id).bind(item).bind(ordinal).bind(summary).bind(serde_json::to_string(&r)?)
             .bind(request).bind(response).bind(size as i64).execute(c).await?;
@@ -408,7 +408,7 @@ impl Store {
 
     pub async fn history(&self, c: &mut Conn, item: &str) -> Result<Vec<Run>> {
         let mut result = vec![];
-        for r in self.q("SELECT summary FROM flowlens_records WHERE item_id=? AND ordinal>0 ORDER BY ordinal DESC").bind(item).fetch_all(c).await? {
+        for r in self.q("SELECT summary FROM reqfox_records WHERE item_id=? AND ordinal>0 ORDER BY ordinal DESC").bind(item).fetch_all(c).await? {
             result.push(serde_json::from_str(&r.try_get::<String,_>("summary")?)?);
         }
         Ok(result)
@@ -422,9 +422,9 @@ impl Store {
         let rev = info.id.clone();
         let id = key.id.clone().unwrap_or_else(uid);
         let sql = if key.id.is_some() {
-            "UPDATE flowlens_requests SET folder_id=?, title=?,method=?,url=?,revision=?,missing=?,edited=? WHERE id=? AND revision=?"
+            "UPDATE reqfox_requests SET folder_id=?, title=?,method=?,url=?,revision=?,missing=?,edited=? WHERE id=? AND revision=?"
         } else {
-            "INSERT INTO flowlens_requests (folder_id,title,method,url,revision,missing,edited,id) VALUES (?,?,?,?,?,?,?,?)"
+            "INSERT INTO reqfox_requests (folder_id,title,method,url,revision,missing,edited,id) VALUES (?,?,?,?,?,?,?,?)"
         };
         let mut q = self
             .q(sql)
@@ -443,7 +443,7 @@ impl Store {
             return Err("收藏已被修改或删除，请刷新后再保存".into());
         }
         if key.id.is_some() {
-            self.q("DELETE FROM flowlens_records WHERE item_id=? AND ordinal=0")
+            self.q("DELETE FROM reqfox_records WHERE item_id=? AND ordinal=0")
                 .bind(&id)
                 .execute(&mut *c)
                 .await?;
@@ -481,7 +481,7 @@ impl Store {
             return Err("发送记录已变化或仍在处理中，请稍后刷新再删除".into());
         }
         if self
-            .q("DELETE FROM flowlens_requests WHERE id=? AND revision=?")
+            .q("DELETE FROM reqfox_requests WHERE id=? AND revision=?")
             .bind(id)
             .bind(revision)
             .execute(&mut *c)
@@ -491,7 +491,7 @@ impl Store {
         {
             return Err("收藏已变化，请刷新后重试".into());
         }
-        self.q("DELETE FROM flowlens_records WHERE item_id=?")
+        self.q("DELETE FROM reqfox_records WHERE item_id=?")
             .bind(id)
             .execute(c)
             .await?;
@@ -514,7 +514,7 @@ impl Store {
             if entry.info.duration.is_none() {
                 return Err("最早记录仍在发送或等待补存，请稍后再试".into());
             }
-            self.q("DELETE FROM flowlens_records WHERE id=? AND item_id=?")
+            self.q("DELETE FROM reqfox_records WHERE id=? AND item_id=?")
                 .bind(&entry.info.id)
                 .bind(item)
                 .execute(&mut *c)
@@ -544,7 +544,7 @@ impl Store {
         if total != approved {
             return Err("待清理数量已变化，请刷新后重新确认".into());
         }
-        self.q("UPDATE flowlens_library SET keep_count=? WHERE singleton=1")
+        self.q("UPDATE reqfox_library SET keep_count=? WHERE singleton=1")
             .bind(limit)
             .execute(&mut *tx)
             .await?;

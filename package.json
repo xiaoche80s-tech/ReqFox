@@ -1,5 +1,5 @@
 {
-  "name": "flowlens",
+  "name": "reqfox",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "test:https-page": "node scripts/desktop.mjs test https_page_details -- --ignored --nocapture",
     "test:uploads": "node scripts/desktop.mjs test multipart_uploads -- --ignored --nocapture",
     "test:e2e": "node scripts/desktop.mjs e2e",
-    "test:codex": "FLOWLENS_TEST_CODEX=1 npm run test:e2e",
+    "test:codex": "REQFOX_TEST_CODEX=1 npm run test:e2e",
     "test": "npm run check && npm run test:json-ui && node tests/library-ui.mjs && npm run test:tls && npm run test:uploads && npm run test:e2e"
   },
   "dependencies": {

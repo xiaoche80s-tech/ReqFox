@@ -122,7 +122,7 @@ console.log(JSON.stringify({ base, loopback, count: arrivals.length }))
 
 let client
 async function mcp({ ...cmd }) {
-  const c = new Client({ name: 'flowlens-tests', version: '1.0' })
+  const c = new Client({ name: 'reqfox-tests', version: '1.0' })
   const transport = new StdioClientTransport({ command: executable, args: ['--mcp', cmd.socket] })
   if (cmd.action === 'revoked' || cmd.action === 'ended') {
     await assert.rejects(client.listTools())
@@ -169,7 +169,7 @@ async function mcp({ ...cmd }) {
     assert.equal(chunk.text, '你好🌍')
     assert(chunk.hasMore)
     assert((await call('get_body', { id: cmd.id, side: 'response' })).text.includes('accepted'))
-    if (process.env.FLOWLENS_TEST_CODEX) await checkCodex(executable, cmd.socket, cmd.id)
+    if (process.env.REQFOX_TEST_CODEX) await checkCodex(executable, cmd.socket, cmd.id)
   }
 }
 
