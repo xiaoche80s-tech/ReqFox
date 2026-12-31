@@ -54,7 +54,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-26
             package: macos/ReqFox.zip
             suffix: macOS-arm64.zip
           - runner: windows-2025
